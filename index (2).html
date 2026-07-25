@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SGPET · Sistema de Gestión de Préstamos de Equipamiento Tecnológico</title>
+<style>
+  :root{
+    --azul:#1a5276;
+    --azul-claro:#2e86c1;
+    --fondo:#f7f9fb;
+    --texto:#2c3e50;
+    --borde:#dfe6e9;
+    --verde:#1e8449;
+    --amarillo:#b9770e;
+    --rojo:#a93226;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',Arial,sans-serif;
+    background:var(--fondo);
+    color:var(--texto);
+    line-height:1.6;
+  }
+  header{
+    background:linear-gradient(135deg,var(--azul) 0%,var(--azul-claro) 100%);
+    color:#fff;
+    padding:48px 24px 32px;
+    text-align:center;
+  }
+  header h1{margin:0 0 8px;font-size:2rem;}
+  header p{margin:4px 0;opacity:.9;font-size:1rem;}
+  nav{
+    position:sticky;top:0;z-index:100;
+    background:#fff;
+    border-bottom:1px solid var(--borde);
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    box-shadow:0 2px 6px rgba(0,0,0,.06);
+  }
+  nav a{
+    color:var(--azul);
+    text-decoration:none;
+    padding:14px 18px;
+    font-size:.92rem;
+    font-weight:600;
+    border-bottom:3px solid transparent;
+    transition:.2s;
+  }
+  nav a:hover{border-bottom:3px solid var(--azul-claro);background:#eef5fb;}
+  main{max-width:920px;margin:0 auto;padding:10px 24px 60px;}
+  section{
+    background:#fff;
+    border:1px solid var(--borde);
+    border-radius:10px;
+    padding:32px;
+    margin-top:32px;
+    scroll-margin-top:70px;
+  }
+  section h2{
+    color:var(--azul);
+    border-bottom:2px solid #eef2f5;
+    padding-bottom:10px;
+    margin-top:0;
+    font-size:1.4rem;
+  }
+  section h3{color:var(--azul-claro);font-size:1.1rem;margin-top:28px;}
+  section h4{color:var(--texto);font-size:1rem;margin-bottom:6px;}
+  ul{padding-left:22px;}
+  li{margin-bottom:6px;}
+  .badge-row{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0;}
+  .badge{
+    background:#eef5fb;color:var(--azul);
+    padding:6px 14px;border-radius:20px;font-size:.85rem;font-weight:600;
+  }
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px;}
+  @media (max-width:640px){.cards{grid-template-columns:1fr;}}
+  .card{
+    border:1px solid var(--borde);
+    border-radius:10px;
+    padding:20px;
+    background:#fbfcfd;
+  }
+  .card h4{margin-top:0;color:var(--azul);}
+  .card .icon{font-size:1.4rem;margin-right:6px;}
+  .evidencia{
+    background:#f4f8fb;
+    border-left:4px solid var(--azul-claro);
+    padding:10px 16px;
+    margin-top:10px;
+    font-size:.92rem;
+    border-radius:0 6px 6px 0;
+  }
+  .riesgo{
+    background:#fdf6ec;
+    border-left:4px solid var(--amarillo);
+    padding:10px 16px;
+    margin-top:10px;
+    font-size:.92rem;
+    border-radius:0 6px 6px 0;
+  }
+  .conclusion-box{
+    background:#eafaf1;
+    border:1px solid #a9dfbf;
+    border-radius:10px;
+    padding:22px;
+    margin-top:24px;
+  }
+  .conclusion-box h3{color:var(--verde);margin-top:0;}
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:.92rem;}
+  th,td{border:1px solid var(--borde);padding:10px;text-align:left;vertical-align:top;}
+  th{background:#eef5fb;color:var(--azul);}
+  .foda-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;}
+  @media (max-width:640px){.foda-grid{grid-template-columns:1fr;}}
+  .foda-box{border-radius:8px;padding:16px;font-size:.92rem;}
+  .fort{background:#eafaf1;border:1px solid #a9dfbf;}
+  .op{background:#eef5fb;border:1px solid #aed6f1;}
+  .deb{background:#fdedec;border:1px solid #f5b7b1;}
+  .ame{background:#fdf6ec;border:1px solid #f9e79f;}
+  .foda-box h4{margin-top:0;}
+  details{
+    margin-top:14px;border:1px solid var(--borde);border-radius:8px;padding:12px 16px;background:#fbfcfd;
+  }
+  summary{cursor:pointer;font-weight:600;color:var(--azul);}
+  footer{
+    text-align:center;padding:28px;color:#7f8c8d;font-size:.85rem;
+  }
+  a.ref{color:var(--azul-claro);}
+   /* Gauges de veredicto dentro de la tabla */
+  td.veredicto-cell{text-align:center;min-width:110px;}
+  .veredicto-inner{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+  .mini-gauge{width:64px;height:64px;display:block;margin:0 auto 6px;}
+  .dash-verdict{
+    display:inline-block;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    padding:3px 10px;
+    border-radius:20px;
+    text-align:center;
+  }
+  .v-alta{color:var(--verde);background:#eafaf1;border:1px solid #a9dfbf;}
+  .v-fav{color:var(--azul-claro);background:#eef5fb;border:1px solid #aed6f1;}
+  .v-viable{color:var(--amarillo);background:#fdf6ec;border:1px solid #f9e79f;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Sistema de Gestión de Préstamos de Equipamiento Tecnológico (SGPET)</h1>
+  <h2>Ficha 6 - Factibilidad</h2>
+  <p>Ingeniería de Software · Ce.R.P. del Suroeste · 2026</p>
+  <p>Castro · Sáenz · Sánchez</p>
+</header>
+
+<nav>
+  <a href="#proyecto">El proyecto</a>
+  <a href="#elicitacion">Técnicas de elicitación</a>
+  <a href="#foda">FODA</a>
+  <a href="#factibilidad">Factibilidad</a>
+  <a href="#anexos">Anexos</a>
+  <a href="#bibliografia">Bibliografía</a>
+</nav>
+
+<main>
+
+  <section id="proyecto">
+    <h2>El proyecto</h2>
+    <p>El Laboratorio de Informática de una institución educativa gestiona actualmente el préstamo de computadoras portátiles (Ceibalitas) e insumos del espacio Ceilab (placas Micro:bit, kits de robótica, impresoras 3D y sensores fisicoquímicos) mediante planillas en papel o planillas electrónicas en Drive. Este método genera falta de control sobre la disponibilidad real, dificultad para rastrear responsables y devoluciones, pérdida de información sobre daños, y ausencia de un historial de uso.</p>
+    <p>Nuestro proyecto, el <strong>Sistema de Gestión de Préstamos de Equipamiento Tecnológico (SGPET)</strong>, propone digitalizar este proceso mediante el diseño de un sistema: inventario, registro de usuarios, préstamos, reservas, devoluciones e historial de uso, contemplando tres perfiles de acceso.</p>
+    <div class="badge-row">
+      <span class="badge">👤 Administradores (funcionarios de Sala)</span>
+      <span class="badge">👩‍🏫 Docentes</span>
+      <span class="badge">🎓 Estudiantes</span>
+    </div>
+  </section>
+
+  <section id="elicitacion">
+    <h2>Técnicas de elicitación</h2>
+    <p>Las técnicas de elicitación son métodos para diagnosticar el problema y detectar necesidades mediante la recolección de información de clientes y usuarios que permiten transformar sus necesidades en especificaciones técnicas, identificando requerimientos explícitos e implícitos y reduciendo el riesgo de errores en etapas posteriores del proyecto (Pressman, 1988; Sommerville, 2011).</p>
+    <p>Se trabajó con tres técnicas de elicitación para construir un diagnóstico sólido del problema y evaluar con precisión la viabilidad del sistema propuesto.</p>
+
+    <h3>Diagnóstico del problema</h3>
+    <div class="cards">
+      <div class="card">
+        <h4><span class="icon">🗣️</span>Entrevista estructurada</h4>
+        <p>Aplicada a funcionarios docentes encargados de la Sala de Informática. Reveló registro lento y repetitivo, ausencia de reservas sistemáticas, control informal del estado de los equipos (WhatsApp, notas dispersas) y necesidad de un historial por usuario.</p>
+      </div>
+      <div class="card">
+        <h4><span class="icon">📋</span>Cuestionario</h4>
+        <p>Dirigido a docentes y estudiantes. Identificó incertidumbre sobre disponibilidad y estado de los equipos, necesidad de reservas anticipadas, avisos de cierre de sala y recordatorios de devolución por correo/notificación.</p>
+      </div>
+      <div class="card">
+        <h4><span class="icon">👁️</span>Observación (mosca en la pared)</h4>
+        <p>Turnos matutino, intermedio y nocturno. Confirmó colas y demoras en horas pico, registro repetitivo, control superficial del estado del equipamiento y conflictos por falta de reservas protocolizadas, especialmente con docentes que solicitan varios equipos.</p>
+      </div>
+    </div>
+    <p>La triangulación de las tres técnicas redujo el riesgo de basar el diseño en información parcial y aportó una base sólida para especificar los requerimientos del SGPET.</p>
+  </section>
+
+  <section id="foda">
+    <h2>Matriz FODA del proyecto</h2>
+    <p>Elaborada a partir de la información relevada con las técnicas de elicitación: fortalezas y debilidades desde la entrevista y la observación directa; oportunidades y amenazas desde el cuestionario y la entrevista.</p>
+    <div class="foda-grid">
+      <div class="foda-box fort">
+        <h4>💪 Fortalezas</h4>
+        <ul>
+          <li>Necesidad institucional clara y validada por tres técnicas de relevamiento.</li>
+          <li>Equipos ya identificados con sticker institucional (base para códigos/QR).</li>
+          <li>Compromiso de los funcionarios con agilizar el proceso.</li>
+        </ul>
+      </div>
+      <div class="foda-box deb">
+        <h4>⚠️ Debilidades</h4>
+        <ul>
+          <li>Ausencia total de historial digital y de registro sistemático de fallas.</li>
+          <li>Comunicación informal (WhatsApp, notas sueltas) sin trazabilidad.</li>
+          <li>Dependencia de un único funcionario por turno para atender la demanda.</li>
+        </ul>
+      </div>
+      <div class="foda-box op">
+        <h4>🌱 Oportunidades</h4>
+        <ul>
+          <li>Usuarios ya predispuestos a recibir notificaciones y reservar en línea.</li>
+          <li>Posibilidad de reutilizar infraestructura y dispositivos Ceibal existentes.</li>
+          <li>Mejora de la planificación institucional con informes de uso.</li>
+        </ul>
+      </div>
+      <div class="foda-box ame">
+        <h4>🚧 Amenazas</h4>
+        <ul>
+          <li>Resistencia al cambio de usuarios acostumbrados al registro en papel.</li>
+          <li>Picos de demanda (mañana y noche) que exigen un sistema ágil desde el inicio.</li>
+          <li>Dependencia de conectividad estable en la Sala de Informática.</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:16px;font-size:.85rem;color:#7f8c8d;">Figura elaborada originalmente en Canva — <a class="ref" href="https://www.canva.com/design/DAHKaVURwl8/KRN1UxQK9YED8iFjr5QpaA/view" target="_blank">ver diseño completo</a>.</p>
+  </section>
+
+  <section id="factibilidad">
+    <h2>Análisis de factibilidad</h2>
+    <p>Pressman y Maxim (2020) sostienen que el análisis de factibilidad constituye una etapa crítica del estudio de viabilidad, cuyo propósito es evaluar si el proyecto debe llevarse adelante considerando aspectos operativos, técnicos, económicos y legales. Sommerville (2011) coincide en que esta evaluación temprana permite anticipar riesgos, comprender las restricciones del entorno y asegurar que el sistema pueda desarrollarse y adoptarse de manera sostenible. La información utilizada para fundamentar este análisis proviene de la triangulación de las tres técnicas de elicitación aplicadas: entrevistas estructuradas, cuestionarios y observación directa ("mosca en la pared").</p>
+
+    <h3>🔧 Factibilidad operativa</h3>
+    <p>La factibilidad operativa analiza si el sistema puede integrarse adecuadamente en la organización y si los usuarios aceptarán los cambios que implica su implementación. Pressman afirma que un sistema es operativamente viable cuando <em>"responde a las expectativas del usuario y se adapta a los procedimientos existentes"</em> (Pressman &amp; Maxim, 2020). Los tres perfiles de usuario (administradores, docentes, estudiantes) ya manifestaron, en la entrevista y el cuestionario, la necesidad concreta de agilizar el registro, contar con reservas y recibir notificaciones, lo que indica una alta predisposición al cambio.</p>
+    <div class="evidencia"><strong>Evidencia:</strong> los funcionarios señalaron que el procedimiento manual "resulta lento, repetitivo y susceptible a errores"; los usuarios pidieron recordatorios de devolución y visibilidad del estado del equipamiento en su perfil. La observación directa confirmó filas en los turnos de mayor demanda y procedimientos repetitivos que saturan la capacidad operativa del laboratorio.</div>
+  <div class="riesgo"><strong>Riesgo:</strong> usuarios asiduos acostumbrados al procedimiento actual podrían resistirse al cambio de rutina; se requiere una instancia breve de capacitación inicial para asegurar la adopción plena por parte de todos los usuarios.</div>
+<p><strong>Veredicto:</strong> factibilidad operativa <strong>alta</strong>.</p>
+    
+    <h3>💻 Factibilidad técnica</h3>
+   <p>La factibilidad técnica evalúa si la tecnología necesaria está disponible y si el equipo de trabajo posee las competencias para implementarla. Sommerville sostiene que esta dimensión implica determinar si <em>"el sistema puede construirse con la tecnología disponible y dentro de las restricciones del entorno"</em> (Sommerville, 2011). El SGPET requiere gestionar inventarios, usuarios, reservas y registros de estado: funcionalidades técnicamente estándar, realizables mediante bases de datos relacionales, aplicaciones web y módulos de autenticación. La Sala de Informática ya cuenta con computadoras, conectividad y equipos identificados individualmente, y el equipo de desarrollo cursa Ingeniería de Software, con formación adecuada para construirlo.</p>
+     <div class="evidencia"><strong>Evidencia:</strong> los equipos ya poseen identificación individual (sticker institucional numerado), insumo directo para un inventario digital sin relevamiento adicional mayor; además, el uso actual de planillas electrónicas confirma que los usuarios ya están familiarizados con herramientas digitales.</div>
+    <div class="riesgo"><strong>Riesgo:</strong> se deberá estandarizar la identificación de los equipos, definir un mecanismo sistemático para registrar fallas y daños, asegurar compatibilidad con los sistemas institucionales existentes y contar con un esquema de respaldo y recuperación de datos. La dependencia de conectividad estable en los turnos de mayor demanda exige buen desempeño incluso bajo uso simultáneo.</div>
+    <p><strong>Veredicto:</strong> factibilidad técnica <strong>alta</strong>.</p>
+    
+    <h3>💰 Factibilidad económica</h3>
+     <p>La factibilidad económica analiza si los costos del proyecto son justificables en relación con los beneficios esperados; Pressman señala que esta evaluación debe considerar esfuerzo, recursos humanos, infraestructura y costos operativos (Pressman &amp; Maxim, 2020). En el caso del SGPET los costos son moderados: no se requiere equipamiento adicional significativo, ya que se reutiliza el equipamiento y la conectividad existentes, y al tratarse de un proyecto académico el desarrollo puede apoyarse en herramientas gratuitas o de bajo costo. Los beneficios, en cambio, son sustanciales: reducción de errores, disminución de tiempos de espera, mejor control del estado de los equipos y trazabilidad completa del inventario.</p>
+    <div class="evidencia"><strong>Evidencia:</strong> el proceso actual ya insume tiempo de funcionarios en registro repetitivo de los mismos datos en cada préstamo, además de generar pérdidas de tiempo, conflictos y fallas no registradas — costos ocultos para la institución que el SGPET permitiría reducir.</div>
+    <div class="riesgo"><strong>Riesgo:</strong> el mantenimiento y hosting a largo plazo, más allá del prototipo académico, requeriría definir quién asume ese costo institucionalmente.</div>
+    <p><strong>Veredicto:</strong> factibilidad económica <strong>favorable</strong>, ya que los beneficios esperados superan ampliamente los costos de implementación.</p>
+    
+    <h3>⚖️ Factibilidad legal</h3>
+   <p>La factibilidad legal considera las normativas que regulan el manejo de datos personales, la protección de información y el uso de recursos institucionales. El SGPET manejará información personal básica de estudiantes y docentes (nombre, cédula de identidad, grupo, celular de contacto e historial de préstamos), por lo que debe ajustarse a la <strong>Ley N.º 18.331</strong> de Protección de Datos Personales de Uruguay y a las normas internas de la institución. El sistema deberá asegurar confidencialidad, acceso restringido y mecanismos de seguridad adecuados.</p>
+    <div class="evidencia"><strong>Evidencia:</strong> según lo observado, hoy ya se solicita cédula de identidad en el registro en papel/planilla, sin protocolos claros de resguardo; el SGPET debería mejorar, no empeorar, ese resguardo de la información.</div>
+    <div class="riesgo"><strong>Riesgo:</strong> es necesario definir consentimiento informado, accesos diferenciados por rol y políticas de retención/eliminación de datos personales.</div>
+    <p><strong>Veredicto:</strong> factibilidad legal <strong>viable</strong>, siempre que se integren protocolos de seguridad y se limite el acceso a información sensible.</p>
+
+   <h3>Evidencias que comprometen o fortalecen la factibilidad</h3>
+    <p>La evidencia empírica recogida mediante las técnicas de elicitación permite identificar, por dimensión, qué fortalece el proyecto y qué requiere atención antes o durante el desarrollo:</p>
+    <table>
+      <tr><th>Dimensión</th><th>Fortalece</th>
+        <th>Requiere atención</th>
+      <th>Veredicto</th>
+      </tr>
+      <tr>
+        <td>Operativa</td>
+        <td>El sistema actual es ineficiente y los tres perfiles de usuario manifiestan demanda genuina de digitalización, lo que refuerza la necesidad del SGPET.</td>
+        <td>Capacitación inicial breve para asegurar la adopción plena.</td>
+        <td class="veredicto-cell">
+          <div class="veredicto-inner"><svg class="mini-gauge" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--borde)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--verde)" stroke-width="8"
+              stroke-dasharray="264" stroke-dashoffset="20" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            <text x="50" y="57" text-anchor="middle" font-size="22" fill="var(--texto)">92%</text>
+          </svg>
+          <span class="dash-verdict v-alta">Alta</span></div>
+        </td>
+      </tr>
+      <tr>
+        <td>Técnica</td>
+        <td>La infraestructura institucional existente (computadoras, conectividad, equipos identificados) es suficiente.</td>
+        <td>Estandarizar la identificación de equipos y definir protocolos de registro digital y respaldo.</td>
+        <td class="veredicto-cell">
+          <div class="veredicto-inner"><svg class="mini-gauge" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--borde)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--verde)" stroke-width="8"
+              stroke-dasharray="264" stroke-dashoffset="26" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            <text x="50" y="57" text-anchor="middle" font-size="22" fill="var(--texto)">90%</text>
+          </svg>
+          <span class="dash-verdict v-alta">Alta</span></div>
+        </td>
+      </tr>
+      <tr>
+        <td>Económica</td>
+        <td>Los problemas actuales generan costos ocultos (tiempo, conflictos, fallas no registradas) que el SGPET reduce.</td>
+        <td>El costo principal será el desarrollo del sistema y su mantenimiento a largo plazo.</td>
+        <td class="veredicto-cell">
+          <div class="veredicto-inner"><svg class="mini-gauge" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--borde)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--azul-claro)" stroke-width="8"
+              stroke-dasharray="264" stroke-dashoffset="45" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            <text x="50" y="57" text-anchor="middle" font-size="22" fill="var(--texto)">83%</text>
+          </svg>
+          <span class="dash-verdict v-fav">Favorable</span></div>
+        </td>
+      </tr>
+      <tr>
+        <td>Legal</td>
+        <td>No hay impedimento normativo para el proyecto.</td>
+        <td>El manejo de datos personales exige medidas de seguridad y políticas de acceso claras.</td>
+        <td class="veredicto-cell">
+          <div class="veredicto-inner"><svg class="mini-gauge" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--borde)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="var(--amarillo)" stroke-width="8"
+              stroke-dasharray="264" stroke-dashoffset="65" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+            <text x="50" y="57" text-anchor="middle" font-size="22" fill="var(--texto)">76%</text>
+          </svg>
+          <span class="dash-verdict v-viable">Viable</span></div>
+        </td>
+      </tr>
+    </table>
+    
+    <h3>¿Alguna factibilidad es más importante que las demás?</h3>
+    <p>Las cuatro dimensiones son interdependientes, pero en este proyecto la <strong>factibilidad operativa</strong> resulta determinante: aun con la tecnología y el presupuesto disponibles, el sistema solo resuelve los problemas detectados si los tres perfiles de usuario lo adoptan efectivamente en su rutina diaria. Las evidencias relevadas muestran, sin embargo, una demanda genuina de digitalización por parte de todos los actores, lo que reduce ese riesgo.</p>
+
+    <div class="conclusion-box">
+      <h3>✅ Conclusión general sobre la viabilidad</h3>
+      <p>El análisis de las cuatro factibilidades, contrastado con las evidencias obtenidas mediante entrevista, cuestionario y observación, indica que el SGPET es un proyecto <strong>viable y factible</strong>. Existe necesidad institucional validada, disposición favorable de los usuarios, infraestructura técnica de base ya disponible y costos de desarrollo acotados por tratarse de un proyecto académico. El principal punto de atención no es tecnológico ni económico, sino el cumplimiento normativo en el tratamiento de datos personales y la gestión del cambio en los usuarios habituados al proceso manual, aspectos que deberán abordarse explícitamente en el diseño final del sistema.</p>
+    </div>
+  </section>
+
+  <section id="anexos">
+    <h2>Anexos</h2>
+    <details>
+      <summary>Anexo I · Pauta de entrevista a administradores</summary>
+      <ul>
+        <li>¿Qué pasos sigue actualmente para registrar un préstamo?</li>
+        <li>¿Qué equipamiento de la Sala se presta con mayor frecuencia?</li>
+        <li>¿Qué problemas encuentra en el registro manual actual?</li>
+        <li>¿Cómo controla el estado de los equipos?</li>
+        <li>¿Qué información necesitaría tener disponible rápidamente para agilizar el proceso?</li>
+        <li>¿Qué debería hacer un sistema ideal para facilitar su trabajo?</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Anexo II · Cuestionario a estudiantes y docentes</summary>
+      <p>Aplicado a potenciales usuarios finales; indagó sobre disponibilidad del equipamiento, claridad del proceso de reserva, plazos de préstamo y preferencias de notificación/recordatorio.</p>
+    </details>
+    <details>
+      <summary>Anexo III · Observaciones ("mosca en la pared")</summary>
+      <p>Tres jornadas de observación no participante (turnos matutino, intermedio y nocturno), registrando tiempos de espera, identificación de equipos, registro del préstamo, estado del equipamiento e interacciones entre estudiantes, docentes y funcionarios.</p>
+      <table>
+        <tr><th>Turno</th><th>Hallazgo principal</th></tr>
+        <tr><td>Matutino (8–13)</td><td>Mayor afluencia al inicio y fin del turno; registro repetitivo de datos en cada préstamo.</td></tr>
+        <tr><td>Intermedio (13–18)</td><td>Escasa presencia de estudiantes; proceso más fluido.</td></tr>
+        <tr><td>Nocturno (18–23)</td><td>Se forman colas para solicitar y devolver equipamiento; aumento sostenido de demanda.</td></tr>
+      </table>
+    </details>
+  </section>
+
+  <section id="bibliografia">
+    <h2>Bibliografía</h2>
+    <ul>
+      <li>Pressman, R. S., & Troya, J. M. (1988). <em>Ingeniería del software.</em></li>
+      <li>Pressman, Roger S. y Maxim, Bruce R. <em>Ingeniería del Software. Un enfoque práctico.</em></li>
+      <li>Sommerville, I. (2011). <em>Ingeniería del software.</em> Pearson Educación.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  SGPET · Ingeniería de Software · Ce.R.P. del Suroeste · Castro, Sáenz y Sánchez · 2026
+</footer>
+
+</body>
+</html>
